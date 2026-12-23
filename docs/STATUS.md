@@ -13,6 +13,45 @@
 
 ---
 
+## 2026-12-23 — Issue queue, #166, per-feature docs and D-86 merged
+- Issue queue of 2026-12-21 merged, each fork-green and admin-merged (owner rule of 2026-12-22):
+  - #167 (#228), the e2e section P/N settle fix (#230), #169 (#229), #165 (#231), #168 (#232), #164 (#233), #107 (#234).
+- claude-36: #227 (D-88a chat cards) merged and release 1936.ve64a_9a_de5564 cut from main e64a9ade; demo pinned to it (#238).
+- #166 merged (#235): the role variant forwards role-strategy's principal search (T-02-220, T-02-221, note 427). Unreleased.
+- Per-feature documentation merged (#236): `docs/features/`, 22 pages and an index.
+  - Five writers, then three independent reviewers checked every page against the code; about 30 findings fixed.
+  - Behaviour that is still an open decision (P-08, P-09, P-13/P-14, P-15, T-07-25, D-13 and the `ACTIVATED` records) is marked as current behaviour that may change.
+  - `docs/features/` is not in the CLAUDE.md ownership table yet.
+- D-86 Administrator checks merged (#239), no longer held: the October branch cherry-picked onto main plus the polish the owner approved then.
+  - AdminChecksTest red 6/6 on the test-only commit, green with the implementation; e2e `r27-admin-checks` in "admin and role strategy".
+  - The changed-under-a-window items are a table with 8-character window ids; four tests and four e2e scripts read table rows now (16 tests fail with the old selectors).
+  - T-08-282 names its job `q'x'y` on Windows.
+  - CI: the Windows record export job failed once with MariaDB not starting in 30 s; it passed on a rerun.
+- Waiting for the owner (found while writing the docs):
+  - SPEC/ARCHITECTURE text behind settled decisions: SPEC 10 (D-67), SPEC 5 and D-57 (D-38a), the ChangeRecord type list, ARCHITECTURE ID format (D-68), "JCasC later", windows matrix-only (D-35a).
+  - SPEC 13 (incident notification), 14 (request API) and 15 (multi-step approval) promise more than their criteria; three unrelated criteria sit under item 15.
+  - P-02 (permission implication) as documented in `docs/features/reference/permissions.md`.
+- Open requests: USER-GUIDE and LIMITATIONS 59/72 predate D-88a; LIMITATIONS 32; help files for runControlEnabled, emailNotifications and channel events; TEST-MATRIX 407-408 (LIMITATIONS 93), T-06a-16, T-10-06.
+
+## 2026-12-22 — Chat cards: Slack status card merged (#224); Teams and Google Chat slimmed, D-88a
+- #224 merged (cd3041c6), owner decisions of 2026-12-21 and 2026-12-22:
+  - the Slack status-colour card (design 7, T-13-134..140, note 419);
+  - one role per line;
+  - checked on the demo's real Slack workspace.
+  - Its matrix note moved from 416 to 419 after #223 took 416..418.
+- `feat/chat-cards-slim` (fork PR YongGoose/batch-control-plugin#84) carries:
+  - the owner-approved SPEC 13 criterion 3 and D-88a (1909e192): chat messages name the designated approvers only until someone decides; the generic webhook keeps them;
+  - Teams: a status band (`Container` style by state);
+  - Google Chat: the event in the header, no subtitle, no labels;
+  - all three: the short id and a button that says what to do (design 7, da00585a).
+- Tests: T-13-141..144 and changed rows (note 424).
+  - Red run: 13 of 36.
+  - After the implementation all 13 `Channel*Test` classes pass, 121 tests.
+  - e2e r31 updated.
+  - The demo Slack shows an approved card without the approvers line.
+- Not covered: Teams and Google Chat in a real client (payload tests only).
+- Next: upstream PR and merge, then a release (owner approved), the demo back on the release, and the `demo/` pin bumped from 1545.
+
 ## 2026-12-21 — D-89 merged (#221); MySQL / MariaDB (#220) ready for review
 - #221 merged on 78 of 78 green after the owner approved D-89a and the ARCHITECTURE text (e039cd6f). Its first run on that head failed two ways, and neither was a D-89 defect:
   - the e2e casc-db compare read the stream files before the rows, fixed in a47a7143;
