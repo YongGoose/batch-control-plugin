@@ -545,9 +545,9 @@ from scripts.
     Their runs are still recorded. They are *not* exempt from activation: it is
     carried by their computed folder (item 39).
 
-<!-- Item 59 was added after 58 and sits here by topic. The comment ends the list so that it renders as 59, not 15. -->
+<!-- Item 94 was added after 93 and sits here by topic. The comment ends the list so that it renders as 94, not 15. -->
 
-59. **On the first start after upgrading, a job that holds more than one
+94. **On the first start after upgrading, a job that holds more than one
     Batch Control property keeps only the newest.** Before issue #205 was
     fixed, a Pipeline `properties([batchControl(...)])` step added a second
     copy to a job that already had the property (every job created while run
@@ -907,13 +907,16 @@ from scripts.
     per-user request rate limit, no cap on concurrent pending requests and no
     limit on the rate of configuration changes; bulk-created requests
     accumulate until the pending timeout clears them.
-32. **Performance at volume is unmeasured.** The history, dashboard and
-    change-record screens read a whole month bucket into memory on every page
-    load, the incident list opens one file per incident, and the Run Requests
+32. **Performance at volume is measured for run records only.** The history,
+    dashboard and change-record screens read newest first and stop after
+    50,000 records, so a page load is bounded whatever a month holds; with
+    35,000 runs in one week the dashboard and a 7-day history view render in
+    under 2 s (T-10-08, T-10-09, T-12-06). The incident list opens one file
+    per incident, and the Run Requests
     and Grants screens read every run and grant request file on every page
     load (the expiry job, every minute, loads only the open ones). A run
-    request, grant request, activation request or grant file that cannot be
-    read (a permission or I/O error, or damaged content) is skipped with a
+    request, grant request, activation request, grant or incident file that
+    cannot be read (a permission or I/O error, or damaged content) is skipped with a
     warning naming it, instead of breaking the whole listing; a skipped grant
     confers nothing (item 11). The expiry job, the pending counts on the
     tabs, the activation approval inbox, startup recovery and the
@@ -1300,8 +1303,10 @@ channels ([user guide](USER-GUIDE.md#chat-and-webhook-notifications), D-88).
     permissions.** A Jenkins page or a Batch Control e-mail reaches only the
     people the plugin chose; a chat channel's membership is managed in the
     chat tool, and Jenkins knows nothing of it. Every message names the job
-    (or the change request's scope), the requester and the designated
-    approvers, because a message without the job cannot be triaged. The
+    (or the change request's scope) and the requester, because a message
+    without the job cannot be triaged. It names the designated approvers too,
+    except that in Slack, Teams and Google Chat an approval, rejection or
+    cancellation names who did it instead (D-88a). The
     reason and the detail lines are left out unless the channel's **Include
     the request's reason and details** is on, for this reason: the reason is
     free text written for the approvers and may hold ticket numbers, customer
@@ -1432,7 +1437,7 @@ channels ([user guide](USER-GUIDE.md#chat-and-webhook-notifications), D-88).
     (`2000,10000`), use at most their first two entries: a delivery is never
     retried more than twice, and further entries are ignored with one
     `WARNING` naming the property (SPEC 13, D-88).
-72. **Google Chat's Open request button needs an HTTPS Jenkins URL.** Google
+72. **Google Chat's Review request / View request button needs an HTTPS Jenkins URL.** Google
     Chat converts an `http://` link on a card's button into `https://`, so
     with a Jenkins URL (Manage Jenkins → System, Jenkins Location) that
     starts with `http://`, the button opens the same address over HTTPS. It
@@ -1788,9 +1793,9 @@ D-89). "Design section" refers to
     directly on **Manage Jenkins → Security** writes no Batch Control record,
     so that change is not in the Batch Control history.
 
-<!-- Item 51 was added after 44-50 and sits here by topic. The comment ends the list so that it renders as 51, not 44. -->
+<!-- Item 93 was added after 44-92 and sits here by topic. The comment ends the list so that it renders as 93, not 44. -->
 
-51. **A run request whose stored values do not match what the approver sees
+93. **A run request whose stored values do not match what the approver sees
     cannot be approved.** A run request keeps the submitted parameter values
     with their types (D-72, item 16), and the approved build must never
     receive values other than the ones the approver saw. Approval, and the
@@ -1800,8 +1805,15 @@ D-89). "Design section" refers to
     because the plugin that provides that parameter type was removed or
     downgraded while the request was open, or whose values file
     (`requests/run/<id>.values.xml`, item 32) is missing or cannot be read
-    at all (D-72b, D-74). A request file that a development build wrote
-    before typed values were introduced holds only the masked display values.
+    at all (D-72b, D-74). The same holds when the job's parameters changed
+    while the request was open (#164): a parameter the job no longer
+    defines would be dropped by Jenkins, and one it defines since the
+    request would get no value, not even its default. A parameter added
+    since that has no default either (a file parameter, say) does not
+    count, because the request could not have held a value for it. Nor
+    does a request that holds no values at all: its build gets every
+    default, as any build without parameters given does. A
+    request file that a development build wrote before typed values were introduced holds only the masked display values.
     It is not converted, as older grant files are not (D-69), and if it has
     parameters it cannot be approved; a request without parameters is
     unaffected. No released version of the plugin ever wrote such files, so
